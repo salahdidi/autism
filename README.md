@@ -18,3 +18,21 @@ npm run dev
 Les traductions sont dans `src/content.js`. Les coordonnées publiques, l’adresse et les liens figurent dans `src/app.jsx`. L’adresse, les horaires et les numéros de téléphone proviennent du site existant de la fondation. Les demandes d’accueil, de bénévolat, de stage et de contribution passent par téléphone.
 
 Le visuel de la page d’accueil est une image illustrative générée. La FAQ s’appuie sur la fiche de l’Organisation mondiale de la Santé sur l’autisme. Avant publication, la fondation peut valider le contenu institutionnel, les modalités d’accueil et les moyens de contribution à communiquer.
+
+## Déploiement avec Apache
+
+La configuration suppose que le dépôt est dans `/home/data/autism` et publie le dossier `dist/` à l’adresse `http://IP_DU_SERVEUR/autism/`. Adaptez les deux chemins dans `deploy/apache/autism.conf` si le dossier de déploiement est différent.
+
+Sur Debian ou Ubuntu, depuis la copie du dépôt sur le serveur :
+
+```sh
+cd /home/data/autism
+npm ci
+npm run build
+sudo install -m 644 deploy/apache/autism.conf /etc/apache2/conf-available/autism.conf
+sudo a2enconf autism
+sudo apache2ctl configtest && sudo systemctl reload apache2
+curl --fail --silent --show-error --location --output /dev/null http://127.0.0.1/autism
+```
+
+Le compte qui exécute Apache doit pouvoir traverser les répertoires parents et lire les fichiers de `dist/`.
